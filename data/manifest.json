@@ -1,0 +1,78 @@
+[
+  {
+    "id": "242930cf-3541-5005-900e-632b35b22436",
+    "name": "01 List tasks",
+    "operation": "GET /tasks",
+    "assertions": [
+      "HTTP 200",
+      "Response is an array",
+      "Clean initial state"
+    ]
+  },
+  {
+    "id": "fa0b6cbd-eaa6-5c10-a244-c065f6e1660e",
+    "name": "02 Create task",
+    "operation": "POST /tasks",
+    "assertions": [
+      "HTTP 201",
+      "Title matches",
+      "Generated ID is valid",
+      "Content type is JSON"
+    ]
+  },
+  {
+    "id": "eefc7291-15ef-5e60-9d23-35e079d706f9",
+    "name": "03 Read created task",
+    "operation": "GET /tasks/{id}",
+    "assertions": [
+      "HTTP 200",
+      "Correct task ID",
+      "Correct title"
+    ]
+  },
+  {
+    "id": "dc42c4fb-d406-5215-8c92-87b51bfd3cc3",
+    "name": "04 Reject invalid title",
+    "operation": "POST /tasks",
+    "assertions": [
+      "HTTP 400",
+      "Error message"
+    ]
+  },
+  {
+    "id": "35cdcb72-60eb-5cc2-a2a1-553861e2fd11",
+    "name": "05 Missing task",
+    "operation": "GET /tasks/{id}",
+    "assertions": [
+      "HTTP 404",
+      "Error message"
+    ]
+  },
+  {
+    "id": "380e3994-45a3-59fe-8349-87433f73b5f5",
+    "name": "06 Reject malformed JSON",
+    "operation": "POST /tasks",
+    "assertions": [
+      "HTTP 400",
+      "Error message"
+    ]
+  },
+  {
+    "id": "c6b55cfc-9e0f-501e-b701-7fb05d2e52f1",
+    "name": "07 Delete created task",
+    "operation": "DELETE /tasks/{id}",
+    "assertions": [
+      "HTTP 204",
+      "Empty response body"
+    ]
+  },
+  {
+    "id": "a69e1fa5-4999-531e-8e1a-727cf730de5f",
+    "name": "08 Verify deletion",
+    "operation": "GET /tasks/{id}",
+    "assertions": [
+      "HTTP 404",
+      "Error message"
+    ]
+  }
+]

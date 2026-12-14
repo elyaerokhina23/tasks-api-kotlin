@@ -1,0 +1,55 @@
+name: API tests - Kotlin, Newman, Allure
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 17 and Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Set up Node.js (Newman and Allure CLI only)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Kotlin API and obtain JaCoCo agent
+        run: mvn -B clean package
+      - name: Install pinned CLI tools
+        run: npm install --no-audit --no-fund
+      - name: Restore Allure history from this ref
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            allure-history-${{ github.ref_name }}-
+      - name: Run Newman three times and generate quality reports
+        run: bash scripts/run-ci.sh
+      - name: Save Allure history for next run
+        if: ${{ always() && !cancelled() && hashFiles('.allure-history/history.json') != '' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Upload reports (including when tests fail)
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            reports/
+            allure-report/
+            allure-results/
+          if-no-files-found: warn
+          retention-days: 14

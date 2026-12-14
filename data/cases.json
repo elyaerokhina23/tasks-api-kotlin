@@ -1,0 +1,17 @@
+[
+  {
+    "case": "ascii-missing",
+    "title": "Study Newman",
+    "invalidBody": "{}"
+  },
+  {
+    "case": "unicode-blank",
+    "title": "Изучить API — тест 🚀",
+    "invalidBody": "{\"title\":\"   \"}"
+  },
+  {
+    "case": "quotes-number",
+    "title": "Task \"quoted\" \\ slash",
+    "invalidBody": "{\"title\":123}"
+  }
+]

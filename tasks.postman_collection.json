@@ -1,0 +1,330 @@
+{
+  "info": {
+    "_postman_id": "d57f2c16-bfd5-51d2-9a4f-a03549858ea3",
+    "name": "Tasks API — final project",
+    "description": "Run as a collection; optional data/cases.json. Setup and cleanup in each iteration. No --bail.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "id": "242930cf-3541-5005-900e-632b35b22436",
+      "name": "01 List tasks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"taskId\", \"0\");",
+              "pm.variables.set(\"expectedTitle\", pm.iterationData.get(\"title\") || \"Study Newman\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is an array\", () => { pm.expect(Array.isArray(pm.response.json())).to.eql(true); });",
+              "pm.test(\"Clean initial state\", () => { pm.expect(pm.response.json().length).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fa0b6cbd-eaa6-5c10-a244-c065f6e1660e",
+      "name": "02 Create task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{createBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"createBody\", JSON.stringify({title: pm.variables.get(\"expectedTitle\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => { pm.response.to.have.status(201); });",
+              "pm.test(\"Title matches\", () => { pm.expect(pm.response.json().title).to.eql(pm.variables.get(\"expectedTitle\")); });",
+              "pm.test(\"Generated ID is valid\", () => { pm.expect(Number.isInteger(pm.response.json().id) && pm.response.json().id > 1).to.eql(true); });",
+              "pm.test(\"Content type is JSON\", () => { pm.expect(pm.response.headers.get(\"Content-Type\").includes(\"application/json\")).to.eql(true); });",
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().id;",
+              "  if (Number.isInteger(id) && id > 1) pm.variables.set(\"taskId\", String(id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eefc7291-15ef-5e60-9d23-35e079d706f9",
+      "name": "03 Read created task",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => { pm.response.to.have.status(200); });",
+              "pm.test(\"Correct task ID\", () => { pm.expect(String(pm.response.json().id)).to.eql(pm.variables.get(\"taskId\")); });",
+              "pm.test(\"Correct title\", () => { pm.expect(pm.response.json().title).to.eql(pm.variables.get(\"expectedTitle\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dc42c4fb-d406-5215-8c92-87b51bfd3cc3",
+      "name": "04 Reject invalid title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{invalidPayload}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"invalidPayload\", pm.iterationData.get(\"invalidBody\") || \"{}\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });",
+              "pm.test(\"Error message\", () => { pm.expect(pm.response.json().error).to.eql(\"Title is required\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "35cdcb72-60eb-5cc2-a2a1-553861e2fd11",
+      "name": "05 Missing task",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => { pm.response.to.have.status(404); });",
+              "pm.test(\"Error message\", () => { pm.expect(pm.response.json().error).to.eql(\"Task not found\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "380e3994-45a3-59fe-8349-87433f73b5f5",
+      "name": "06 Reject malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => { pm.response.to.have.status(400); });",
+              "pm.test(\"Error message\", () => { pm.expect(pm.response.json().error).to.eql(\"Invalid JSON\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c6b55cfc-9e0f-501e-b701-7fb05d2e52f1",
+      "name": "07 Delete created task",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => { pm.response.to.have.status(204); });",
+              "pm.test(\"Empty response body\", () => { pm.expect(pm.response.text()).to.eql(\"\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "a69e1fa5-4999-531e-8e1a-727cf730de5f",
+      "name": "08 Verify deletion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/tasks/{{taskId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "{{taskId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => { pm.response.to.have.status(404); });",
+              "pm.test(\"Error message\", () => { pm.expect(pm.response.json().error).to.eql(\"Task not found\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

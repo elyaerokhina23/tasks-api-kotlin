@@ -1,0 +1,12 @@
+.idea/
+*.iml
+target/
+node_modules/
+reports/
+allure-results/
+allure-report/
+.allure-history/
+.env
+*.local.json
+.DS_Store
+__pycache__/

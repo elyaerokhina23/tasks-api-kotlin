@@ -1,0 +1,10 @@
+{
+  "name": "tasks-api-test-tools",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CLI tools only; application is Kotlin/JVM",
+  "devDependencies": {
+    "newman": "6.2.1",
+    "allure-commandline": "2.32.0"
+  }
+}
